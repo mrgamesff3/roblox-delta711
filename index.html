@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>نفذ الشروط</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+
+<style>
+/* --- إعدادات عامة --- */
+* { box-sizing: border-box; margin:0; padding:0; }
+
+body {
+  font-family: 'Cairo', 'Tahoma', sans-serif;
+  /* خلفية رمضانية متدرجة (سماء ليلية داكنة) */
+  background: radial-gradient(circle at center, #1a0b2e, #0a0f24, #000000);
+  color: #fffaf0; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding: 20px 0;
+  position: relative;
+}
+
+/* --- تأثير النجوم المتلألئة (بديل الثلج) --- */
+.star-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+}
+.star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #ffd700;
+    border-radius: 50%;
+    opacity: 0.8;
+    box-shadow: 0 0 8px #ffd700, 0 0 12px #fff;
+    animation: starlight linear infinite;
+}
+@keyframes starlight {
+    0% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    10% { opacity: 1; }
+    50% { transform: translateY(50vh) scale(1.5); opacity: 0.5; }
+    90% { opacity: 1; }
+    100% { transform: translateY(110vh) scale(1); opacity: 0; }
+}
+
+/* --- الحاوية الرئيسية --- */
+.page-container {
+  width: 95%;
+  max-width: 600px;
+  /* خلفية زجاجية داكنة */
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(12px);
+  border-radius: 25px;
+  padding: 30px 25px;
+  /* حدود ذهبية رمضانية */
+  border: 2px solid rgba(212, 175, 55, 0.6);
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.2), 
+              inset 0 0 20px rgba(212, 175, 55, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+/* إضافة زينة رمضانية في زوايا الحاوية */
+.page-container::before {
+    content: '🌙';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 25px;
+    opacity: 0.7;
+    filter: drop-shadow(0 0 5px #ffd700);
+}
+.page-container::after {
+    content: '🏮';
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    font-size: 25px;
+    opacity: 0.7;
+    filter: drop-shadow(0 0 5px #ffd700);
+}
+
+/* --- تعديل حاوية الصورة العلوية --- */
+.top-image-container {
+  width: 100%;
+  border-radius: 15px;
+  margin-bottom: 25px;
+  overflow: hidden;
+  border: 3px solid #d4af37;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+  background-color: #000;
+}
+
+/* --- تعديل خصائص الصورة نفسها --- */
+.top-image-container img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+/* --- العناوين --- */
+h2 {
+  font-family: 'Cinzel Decorative', 'Cairo', cursive;
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: #ffd700;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 15px #d4af37;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* --- شريط التقدم (نمط ذهبي رمضاني) --- */
+.progress-container {
+  width: 100%;
+  height: 24px;
+  background-color: #0f172a;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 2px solid #d4af37;
+  margin-bottom: 30px;
+  position: relative;
+}
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  /* تدرج ذهبي أنيق */
+  background: repeating-linear-gradient(
+    45deg,
+    #d4af37,
+    #d4af37 10px,
+    #f3e5ab 10px,
+    #f3e5ab 20px
+  );
+  background-size: 28px 28px;
+  transition: width 0.5s ease;
+  border-radius: 15px;
+  animation: moveStripe 1.5s linear infinite;
+  box-shadow: 0 0 15px #d4af37;
+}
+@keyframes moveStripe {
+    0% { background-position: 0 0; }
+    100% { background-position: 28px 0; }
+}
+
+/* --- الخطوات (الأزرار) --- */
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(145deg, #1e1b4b, #172554); /* أزرق داكن */
+  border: 2px solid #d4af37;
+  border-radius: 18px;
+  padding: 18px 20px;
+  margin: 15px auto;
+  width: 100%;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(15px);
+  transition: all 0.4s ease;
+  font-size: 17px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* زخرفة بسيطة على الأزرار */
+.step::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, transparent, rgba(212, 175, 55, 0.2), transparent);
+  transform: skewX(-25deg);
+  transition: 0.7s;
+  pointer-events: none;
+}
+
+.step a {
+  position: relative;
+  z-index: 2;
+}
+
+.step.active:hover::before { left: 100%; }
+
+.step.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+/* تنسيق الخطوة المكتملة */
+.step.completed {
+  background: linear-gradient(145deg, #064e3b, #022c22); /* أخضر زمردي داكن */
+  border-color: #10b981;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
+.step.completed span { color: #a7f3d0; }
+
+.step span { text-align: right; font-size: inherit; font-weight: bold; }
+/* أيقونة الصح */
+.check { font-size: 24px; color: #ffd700; transition: transform 0.3s ease; }
+.step.completed .check { text-shadow: 0 0 10px #10b981; }
+
+
+a { color: #fffaf0; text-decoration: none; display: flex; align-items: center; width: 100%; justify-content: space-between; }
+a:hover { color: #ffd700; }
+
+/* أيقونة التحميل (السبينر) */
+.loading {
+  display: inline-block;
+  width: 20px; height: 20px;
+  border: 3px solid rgba(212, 175, 55, 0.3);
+  border-top: 3px solid #ffd700;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* --- القسم الأخير --- */
+.final-section { margin-top: 35px; text-align: center; }
+.final-message {
+    font-size: 19px;
+    margin-bottom: 15px;
+    color: #ef4444;
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+}
+
+.final-buttons {
+  background: rgba(0,0,0,0.4);
+  border-radius: 18px;
+  border: 2px solid #d4af37;
+  padding: 15px;
+  width: 100%;
+  position: relative;
+}
+/* فانوس على صندوق التحميل */
+.final-buttons::before {
+    content: '🏮';
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 30px;
+    filter: drop-shadow(0 0 8px #ffd700);
+}
+
+/* زر التحميل الرئيسي */
+.final-buttons a {
+  display: block;
+  background: linear-gradient(to bottom, #334155, #1e293b);
+  color: #94a3b8;
+  padding: 16px;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 10px auto;
+  pointer-events: none;
+  opacity: 0.6;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+  text-align: center;
+  border: 1px solid #475569;
+}
+
+/* زر التحميل عندما يصبح نشطاً */
+.final-buttons a.active {
+  background: linear-gradient(to bottom, #b45309, #78350f); /* ذهبي/نحاسي */
+  color: #ffd700;
+  pointer-events: auto;
+  opacity: 1;
+  border: 2px solid #fbbf24;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.5), 0 0 40px rgba(212, 175, 55, 0.3);
+  animation: pulseGift 1.5s infinite;
+}
+@keyframes pulseGift {
+  0% { transform: scale(1); box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); }
+  50% { transform: scale(1.02); box-shadow: 0 0 25px rgba(251, 191, 36, 0.8), 0 0 40px rgba(212, 175, 55, 0.5); }
+  100% { transform: scale(1); box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); }
+}
+
+.final-buttons a.btn-guide { background: linear-gradient(to bottom, #065f46, #022c22) !important; color: #fff !important; border-color: #10b981;}
+.final-buttons a.active:hover { transform: scale(1.05) !important; }
+
+.footer-note {
+    margin-top: 20px;
+    font-size: 13px;
+    color: #d4af37;
+    text-align: center;
+    opacity: 0.8;
+}
+
+@media (max-width: 600px) {
+  .final-buttons a, 
+  .final-buttons a.btn-guide {
+    font-size: 19px !important; 
+    padding: 16px 12px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2 !important; 
+    min-height: 65px; 
+    width: 100% !important;
+    border-radius: 15px !important;
+    margin: 15px 0 !important;
+  }
+  .final-buttons {
+    padding: 25px 15px !important;
+  }
+  .step {
+    font-size: 15px; 
+    padding: 12px 15px;
+  }
+}
+
+/* popup نسخ الرابط */
+#copyPopup {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(to right, #1e3a8a, #172554);
+  color: #ffd700;
+  padding: 12px 25px;
+  border-radius: 12px;
+  font-weight: bold;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+  z-index: 9999;
+  border: 1px solid #d4af37;
+}
+</style>
+
+</head>
+<body>
+  <div class="star-container">
+      <div class="star" style="left: 10%; animation-duration: 4s; animation-delay: 0s; width: 5px; height: 5px;"></div>
+      <div class="star" style="left: 30%; animation-duration: 6s; animation-delay: 2s; width: 7px; height: 7px;"></div>
+      <div class="star" style="left: 50%; animation-duration: 5s; animation-delay: 1s; width: 4px; height: 4px;"></div>
+      <div class="star" style="left: 70%; animation-duration: 7s; animation-delay: 3s; width: 6px; height: 6px;"></div>
+      <div class="star" style="left: 90%; animation-duration: 4.5s; animation-delay: 0.5s; width: 8px; height: 8px;"></div>
+      <div class="star" style="left: 20%; animation-duration: 6.5s; animation-delay: 4s; width: 5px; height: 5px;"></div>
+      <div class="star" style="left: 60%; animation-duration: 5.5s; animation-delay: 1.5s; width: 4px; height: 4px;"></div>
+      <div class="star" style="left: 80%; animation-duration: 7.5s; animation-delay: 2.5s; width: 7px; height: 7px;"></div>
+  </div>
+
+  <div class="page-container">
+    <div class="top-image-container">
+      <img src="https://i.postimg.cc/CKJ4rDx2/2.jpg"
+           alt="Free Fire Script" id="mainImage" />
+    </div>
+
+    <h2>🌙 نفذ هذه الخطوات أولاً لكي يتم فتح لك روابط التحميل 🏮</h2>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="step1" class="step active">
+      <a href="#" onclick="completeStep(1, 'https://www.youtube.com/@MRGAMESFF-k3q'); return false;">
+        <span>📺🔔 اضغط هنا وقم بالاشتراك في القناة وتفعيل زر الجرس</span>
+        <span id="check1" class="check">➡️</span>
+      </a>
+    </div>
+
+    <div id="step2" class="step">
+      <a href="#" onclick="completeStep(2, 'https://www.youtube.com/@ramymods'); return false;">
+        <span>📺🔔 اضغط هنا وقم بالاشتراك في القناه 2 وتفعيل زر الجرس</span>
+        <span id="check2" class="check">➡️</span>
+      </a>
+    </div>
+
+    <div id="step3" class="step">
+      <a href="#" onclick="completeStep(3); return false;">
+        <span>👍💬 اضغط هنا وقم بعمل لايك وتعليق مميز للفيديو هذا</span>
+        <span id="check3" class="check">➡️</span>
+      </a>
+    </div>
+
+    <div class="final-section">
+      <div id="finalMessage" class="final-message">❌ نفّذ الخطوات أولاً لكي يتم فتح روابط التحميل</div>
+      <div class="final-buttons">
+        <a id="btnDownload" href="https://nitro-link.com/7B1ZhqL" onclick="goToDownload(); return false;">🌙✨ لتحميل هاك دلتا اخر اصدار العميل 711 اضغط هنا</a>
+      </div>
+      <p class="footer-note">© 2026 رمضان كريم - وكل عام وأنتم بخير</p>
+    </div>
+  </div>
+
+  <div id="copyPopup">تم نسخ الرابط بنجاح! 🌙</div>
+
+  <script>
+    document.getElementById("mainImage").addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+    const STEP_EXPIRY_MS = 365 * 24 * 60 * 60 * 1000;
+    // روابط اللايك والتعليق (التي أصبحت تخص الخطوة 3 الآن)
+    const step3Links = ["https://youtu.be/pcxG3owWh5E"];
+    
+    // المفاتيح المطلوبة
+    const stepsStateKey = "stepsState"; 
+    const channel2StorageKey = "step2NewChannelKey_v847293847293847"; // مفتاح جديد للقناة الثانية
+    const likeCommentStorageKey = "step2NewKey_v625352372372737264242_726362352532632737237263"; // تم الحفاظ على هذا المفتاح القديم حتى لا يفقد المستخدمون السابقون التقدم
+
+    function isStateExpired(savedState) { 
+        if(!savedState.timestamp) return true; 
+        return Date.now() - savedState.timestamp > STEP_EXPIRY_MS; 
+    }
+
+    window.onload = () => {
+      // قراءة الحالات المخزنة
+      const savedState = JSON.parse(localStorage.getItem(stepsStateKey) || "{}");
+      const channel2State = JSON.parse(localStorage.getItem(channel2StorageKey) || "{}");
+      const likeCommentState = JSON.parse(localStorage.getItem(likeCommentStorageKey) || "{}");
+
+      // التحقق من انتهاء الصلاحية
+      if(isStateExpired(savedState)){
+        localStorage.removeItem(stepsStateKey);
+        localStorage.removeItem(channel2StorageKey);
+        localStorage.removeItem(likeCommentStorageKey);
+      }
+
+      // التحقق من الخطوة 1 (القناة الأولى)
+      if(savedState["step1"]){
+        document.getElementById("step1").classList.add("completed");
+        document.getElementById("check1").innerText="✅";
+        // تفعيل الخطوة الثانية
+        document.getElementById("step2").classList.add("active");
+      }
+
+      // التحقق من الخطوة 2 (القناة الثانية)
+      if(channel2State.completed){
+        document.getElementById("step2").classList.add("completed");
+        document.getElementById("check2").innerText="✅";
+        // تفعيل الخطوة الثالثة
+        document.getElementById("step3").classList.add("active");
+      }
+
+      // التحقق من الخطوة 3 (اللايك والتعليق)
+      if(likeCommentState.completed){
+        document.getElementById("step3").classList.add("completed");
+        document.getElementById("check3").innerText="✅";
+      }
+
+      unlockButtons();
+      updateProgressBar();
+
+      // التمرير لأول خطوة غير مكتملة
+      let firstIncomplete=null;
+      for(let i=1;i<=3;i++){
+        if(!document.getElementById("step"+i).classList.contains("completed")){
+          firstIncomplete=document.getElementById("step"+i);
+          break;
+        }
+      }
+      if(firstIncomplete){ setTimeout(()=>{ firstIncomplete.scrollIntoView({behavior:"smooth", block:"center"}); },600); }
+    };
+
+    function saveStepState(step){
+      const current=JSON.parse(localStorage.getItem(stepsStateKey) || "{}");
+      current["step"+step]=true;
+      current.timestamp=Date.now();
+      localStorage.setItem(stepsStateKey, JSON.stringify(current));
+    }
+
+    function completeStep(step, url = null) {
+      const check = document.getElementById("check" + step);
+      const stepElement = document.getElementById("step" + step);
+      const alreadyCompleted = stepElement.classList.contains("completed");
+
+      if (step === 3) {
+        // منطق الخطوة 3 (رابط عشوائي للايك والتعليق)
+        const selected = step3Links[Math.floor(Math.random() * step3Links.length)];
+        window.open(selected, "_blank");
+      } else if (url) {
+        window.open(url, "_blank");
+      }
+
+      if (alreadyCompleted) return;
+
+      // عرض الـ spinner
+      check.innerHTML = '<span class="loading"></span>';
+
+      // الانتظار 10 ثواني
+      setTimeout(() => {
+        stepElement.classList.add("completed");
+        check.innerText = "✅";
+
+        let nextStep = null;
+
+        if (step === 3) {
+          // حفظ حالة الخطوة 3 (اللايك والتعليق بالمفتاح القديم)
+          localStorage.setItem(likeCommentStorageKey, JSON.stringify({ completed: true, timestamp: Date.now() }));
+        } else if (step === 2) {
+          // حفظ حالة الخطوة 2 (القناة الثانية بالمفتاح الجديد)
+          localStorage.setItem(channel2StorageKey, JSON.stringify({ completed: true, timestamp: Date.now() }));
+          nextStep = document.getElementById("step3");
+          if (nextStep) nextStep.classList.add("active");
+        } else {
+          // حفظ حالة الخطوة 1
+          saveStepState(step);
+          nextStep = document.getElementById("step2");
+          if (nextStep) nextStep.classList.add("active");
+        }
+
+        unlockButtons();
+        updateProgressBar();
+
+        if (nextStep) {
+          setTimeout(() => {
+            nextStep.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 500);
+        }
+      }, 10000); // 10 ثواني
+    }
+
+    function unlockButtons(){
+      // التحقق من اكتمال الخطوات الثلاثة
+      const step1Done = document.getElementById("step1").classList.contains("completed");
+      const step2Done = document.getElementById("step2").classList.contains("completed");
+      const step3Done = document.getElementById("step3").classList.contains("completed");
+
+      if(step1Done && step2Done && step3Done){
+        document.getElementById("finalMessage").innerText="✅ تم تنفيذ كل الخطوات بنجاح";
+        document.getElementById("finalMessage").style.color="#10b981"; 
+        document.getElementById("finalMessage").style.textShadow="0 0 10px #ffd700";
+        document.getElementById("btnDownload").classList.add("active");
+        setTimeout(()=>{ document.getElementById("btnDownload").scrollIntoView({behavior:"smooth", block:"center"}); },800);
+
+
+
+
+        if(!document.getElementById("btnGuide")){
+          const guideBtn=document.createElement("a");
+          guideBtn.id="btnGuide";
+          guideBtn.href="https://youtu.be/eoIlZ921vdo";
+          guideBtn.target="_blank";
+          guideBtn.className="btn-guide active";
+          guideBtn.innerText="❓ إذا واجهت أي مشكلة في التحميل اضغط هنا";
+          document.querySelector(".final-buttons").appendChild(guideBtn);
+          guideBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+        }
+
+
+
+
+
+      }
+    }
+
+    function updateProgressBar(){
+      let done=0;
+      if(document.getElementById("step1").classList.contains("completed")) done++;
+      if(document.getElementById("step2").classList.contains("completed")) done++;
+      if(document.getElementById("step3").classList.contains("completed")) done++;
+      
+      document.getElementById("progressBar").style.width=(done/3)*100+"%";
+    }
+
+    for(let i=1;i<=3;i++){ document.getElementById("step"+i).addEventListener("contextmenu", function(e){ e.preventDefault(); }); }
+    
+    function goToDownload(){ window.open("https://nitro-link.com/7B1ZhqL","_blank"); }
+
+    const downloadBtn=document.getElementById("btnDownload");
+    const copyPopup=document.getElementById("copyPopup");
+    let pressTimer;
+    function copyLink(){
+      const link=downloadBtn.getAttribute("href");
+      navigator.clipboard.writeText(link).then(()=>{
+        copyPopup.innerText="✅ تم نسخ الرابط: "+link;
+        copyPopup.style.opacity=1;
+        setTimeout(()=>{ copyPopup.style.opacity=0; },2000);
+      }).catch(()=>{
+        copyPopup.innerText="❌ فشل نسخ الرابط، حاول مرة أخرى";
+        copyPopup.style.opacity=1;
+        setTimeout(()=>{ copyPopup.style.opacity=0; },2000);
+      });
+    }
+
+    downloadBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); copyLink(); });
+    downloadBtn.addEventListener("touchstart", function(e){ downloadBtn.style.backgroundColor="#444"; pressTimer=setTimeout(copyLink,1000); });
+    downloadBtn.addEventListener("touchend", function(e){ clearTimeout(pressTimer); downloadBtn.style.backgroundColor=""; });
+    downloadBtn.addEventListener("touchmove", function(e){ clearTimeout(pressTimer); downloadBtn.style.backgroundColor=""; });
+  </script>
+</body>
+</html>
